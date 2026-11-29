@@ -29,6 +29,8 @@ cleanup()
 trap cleanup EXIT
 
 mkdir -p "$EVIDENCE_DIR"
+cp "$SCRIPT_DIR/kwinrulesrc" "$XDG_CONFIG_HOME/kwinrulesrc"
+cp "$SCRIPT_DIR/kwinrulesrc" "$EVIDENCE_DIR/kwinrulesrc"
 cmake -S "$SCRIPT_DIR" -B "$WORK_ROOT/build" -DCMAKE_BUILD_TYPE=Debug     > "$EVIDENCE_DIR/fixture-configure.log"
 cmake --build "$WORK_ROOT/build" --parallel 2     > "$EVIDENCE_DIR/fixture-build.log"
 
@@ -36,11 +38,13 @@ cmake --build "$WORK_ROOT/build" --parallel 2     > "$EVIDENCE_DIR/fixture-build
     printf 'timestamp=%s\n' "$(date --iso-8601=seconds)"
     printf 'kernel=%s\n' "$(uname -srmo)"
     printf 'qt=%s\n' "$(pkg-config --modversion Qt6Core)"
-    printf 'kwin=%s\n' "$(kwin_wayland --version 2>&1 | tr '\n' ' ')"
-    printf 'plasma=%s\n' "$(plasmashell --version 2>&1 | tr '\n' ' ')"
+    printf 'kwin=%s\n' "$(kwin_wayland --version 2>&1 | tr -d '\n')"
+    printf 'plasma=%s\n' "$(plasmashell --version 2>&1 | tr -d '\n')"
     printf 'isolation=private D-Bus session; private HOME and XDG directories; offscreen KWin virtual output\n'
     printf 'display=DISPLAY and XAUTHORITY unset in both nested KWin sessions\n'
     printf 'output=1280x800; one virtual output; Wayland fixture clients; no Xwayland\n'
+    printf 'non_movable_fixture=normal Wayland toplevel matched by a private forced-position KWin window rule\n'
+    printf 'evidence_text_normalization=trailing whitespace and redundant final blank lines removed from retained logs and final-cleanup config; JSONL observations and raw post-KWin config unchanged\n'
 } > "$EVIDENCE_DIR/run-metadata.txt"
 
 if ! kwin_wayland --version 2>&1 | grep -q '6.8.3'; then
@@ -227,6 +231,18 @@ cp "$WORK_ROOT/kwinrc-after-phase2" "$EVIDENCE_DIR/kwinrc-after-phase2"
 cp "$WORK_ROOT/phase1-exit.txt" "$EVIDENCE_DIR/phase1-exit.txt"
 cp "$WORK_ROOT/phase2-exit.txt" "$EVIDENCE_DIR/phase2-exit.txt"
 
+python3 - "$EVIDENCE_DIR" <<PY
+import pathlib
+import sys
+
+directory = pathlib.Path(sys.argv[1])
+for name in ("fixture-configure.log", "fixture-build.log", "run-metadata.txt"):
+    path = directory / name
+    content = path.read_text(encoding="utf-8")
+    normalized = "\n".join(line.rstrip() for line in content.splitlines())
+    path.write_text(normalized.rstrip() + "\n" if normalized else "", encoding="utf-8")
+PY
+
 python3 - "$EVIDENCE_DIR" <<'PY'
 import configparser
 import json
@@ -270,6 +286,9 @@ geometry_active = phase1["geometryOnActiveDesktop"]["delayedReadback"]
 fractional = phase1["fractionalGeometry"]["delayedReadback"]
 out_of_bounds = phase1["outOfBoundsGeometry"]["delayedReadback"]
 fixed = phase1["fixedSizeGeometryAttempt"]
+rule_locked = phase1["environment"]["ruleLockedWindow"]
+rule_locked_transitions = phase1["ruleLockedWindow"]
+rule_locked_move = rule_locked_transitions["scriptedMoveAttempt"]
 checks = {
     "phase1_completed": phase1.get("phase") == "complete",
     "desktop_creation_order_and_rename": order == ["Desktop 1", "KWM Unit 6 Beta Renamed", "KWM Unit 6 Alpha"],
@@ -285,6 +304,9 @@ checks = {
     "maximized_and_minimized_capabilities_remain_available": all(phase1["maximizeVerticalCapabilities"].values()) and all(phase1["maximizeHorizontalCapabilities"].values()) and all(phase1["maximizeFullCapabilities"].values()) and all(phase1["minimizedEnabled"]["capabilities"].values()),
     "minimize_and_maximize_state_transitions": phase1["minimizedEnabled"]["minimized"] is True and phase1["minimizedWhileVerticallyMaximized"] == {"minimized": True, "maximizeMode": 1} and phase1["unminimizedRetainedMaximize"] == {"minimized": False, "maximizeMode": 1},
     "fixed_size_scripted_resize_observed": fixed["capabilities"]["resizeable"] is False and fixed["delayedReadback"]["width"] == fixed["requested"]["width"] and fixed["delayedReadback"]["height"] == fixed["requested"]["height"],
+    "rule_locked_window_is_normal_and_non_movable": rule_locked["caption"] == "KWM Unit 6 Feasibility Fixture Rule-Locked" and rule_locked["resourceClass"] == "org.example.kwm-unit6-fixture" and rule_locked["frameGeometry"]["x"] == 80 and rule_locked["frameGeometry"]["y"] == 80 and rule_locked["specialWindow"] is False and rule_locked["popupWindow"] is False and rule_locked["transient"] is False and rule_locked["fullScreen"] is False and rule_locked["moveable"] is False and rule_locked["moveableAcrossScreens"] is False and rule_locked["resizeable"] is True and rule_locked["maximizable"] is True and rule_locked["fullScreenable"] is True,
+    "rule_locked_window_remains_non_movable_after_fullscreen_exit": rule_locked_transitions["fullscreenEnabled"]["actual"] is True and rule_locked_transitions["fullscreenEnabled"]["moveable"] is False and rule_locked_transitions["fullscreenDisabled"]["actual"] is False and rule_locked_transitions["fullscreenDisabled"]["moveable"] is False and rule_locked_transitions["fullscreenDisabled"]["moveableAcrossScreens"] is False and rule_locked_transitions["fullscreenDisabled"]["resizeable"] is True and rule_locked_transitions["fullscreenDisabled"]["maximizable"] is True,
+    "rule_locked_scripted_move_is_accepted_despite_non_movable_flag": rule_locked_move["accepted"] is True and rule_locked_move["delayedReadback"] == rule_locked_move["requested"],
     "original_active_desktop_restored": phase1["activeDesktopRestoration"]["actual"] == base_id,
     "beta_was_active_before_restart": phase1.get("activeDesktopBeforeRestart") == phase1["desktopCreationAndRename"]["betaId"],
     "desktop_uuid_persistence": phase2.get("uuidPersistence") is True,
@@ -310,5 +332,7 @@ for name, value in checks.items():
 if not all(checks.values()):
     raise SystemExit("One or more isolated KWin feasibility checks failed.")
 PY
+
+python3 -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); s=p.read_text(encoding="utf-8"); lines=s.splitlines(); p.write_text("\n".join(line.rstrip() for line in lines).rstrip()+"\n", encoding="utf-8")' "$EVIDENCE_DIR/kwinrc-after-final-cleanup"
 
 printf 'Evidence retained in: %s\n' "$EVIDENCE_DIR"

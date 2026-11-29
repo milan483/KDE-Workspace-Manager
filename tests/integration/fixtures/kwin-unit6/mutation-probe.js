@@ -9,6 +9,7 @@ var stage = 0;
 var windowWaits = 0;
 var mainWindow = null;
 var fixedWindow = null;
+var ruleLockedWindow = null;
 var originalDesktop = null;
 var alphaDesktop = null;
 var betaDesktop = null;
@@ -64,11 +65,13 @@ timer.timeout.connect(function() {
                     mainWindow = windows[i];
                 } else if (caption.indexOf("KWM Unit 6 Feasibility Fixture Fixed") >= 0) {
                     fixedWindow = windows[i];
+                } else if (caption.indexOf("KWM Unit 6 Feasibility Fixture Rule-Locked") >= 0) {
+                    ruleLockedWindow = windows[i];
                 }
             }
-            if (!mainWindow || !fixedWindow) {
+            if (!mainWindow || !fixedWindow || !ruleLockedWindow) {
                 if (++windowWaits > 30) {
-                    finish("Timed out waiting for both disposable fixture windows.");
+                    finish("Timed out waiting for all three disposable fixture windows.");
                 }
                 return;
             }
@@ -100,6 +103,22 @@ timer.timeout.connect(function() {
                     resizeable: Boolean(fixedWindow.resizeable),
                     maximizable: Boolean(fixedWindow.maximizable),
                     fullScreenable: Boolean(fixedWindow.fullScreenable)
+                },
+                ruleLockedWindow: {
+                    id: String(ruleLockedWindow.internalId),
+                    caption: String(ruleLockedWindow.caption),
+                    desktopFileName: String(ruleLockedWindow.desktopFileName),
+                    resourceClass: String(ruleLockedWindow.resourceClass),
+                    frameGeometry: rectangle(ruleLockedWindow),
+                    specialWindow: Boolean(ruleLockedWindow.specialWindow),
+                    popupWindow: Boolean(ruleLockedWindow.popupWindow),
+                    transient: Boolean(ruleLockedWindow.transient),
+                    fullScreen: Boolean(ruleLockedWindow.fullScreen),
+                    moveable: Boolean(ruleLockedWindow.moveable),
+                    moveableAcrossScreens: Boolean(ruleLockedWindow.moveableAcrossScreens),
+                    resizeable: Boolean(ruleLockedWindow.resizeable),
+                    maximizable: Boolean(ruleLockedWindow.maximizable),
+                    fullScreenable: Boolean(ruleLockedWindow.fullScreenable)
                 }
             };
             workspace.createDesktop(1, "KWM Unit 6 Alpha");
@@ -192,6 +211,11 @@ timer.timeout.connect(function() {
         if (stage === 5) {
             results.geometryOnInactiveDesktop.delayedReadback = rectangle(mainWindow);
             workspace.currentDesktop = betaDesktop;
+            stage = 50;
+            return;
+        }
+
+        if (stage === 50) {
             var activeBefore = rectangle(mainWindow);
             var activeTarget = Object.assign({}, mainWindow.frameGeometry);
             activeTarget.x = 180;
@@ -439,6 +463,62 @@ timer.timeout.connect(function() {
         }
 
         if (stage === 21) {
+            ruleLockedWindow.fullScreen = true;
+            stage = 22;
+            return;
+        }
+
+        if (stage === 22) {
+            results.ruleLockedWindow = {
+                fullscreenEnabled: {
+                    actual: Boolean(ruleLockedWindow.fullScreen),
+                    moveable: Boolean(ruleLockedWindow.moveable),
+                    moveableAcrossScreens: Boolean(ruleLockedWindow.moveableAcrossScreens),
+                    resizeable: Boolean(ruleLockedWindow.resizeable),
+                    maximizable: Boolean(ruleLockedWindow.maximizable),
+                    fullScreenable: Boolean(ruleLockedWindow.fullScreenable)
+                }
+            };
+            ruleLockedWindow.fullScreen = false;
+            stage = 23;
+            return;
+        }
+
+        if (stage === 23) {
+            results.ruleLockedWindow.fullscreenDisabled = {
+                actual: Boolean(ruleLockedWindow.fullScreen),
+                moveable: Boolean(ruleLockedWindow.moveable),
+                moveableAcrossScreens: Boolean(ruleLockedWindow.moveableAcrossScreens),
+                resizeable: Boolean(ruleLockedWindow.resizeable),
+                maximizable: Boolean(ruleLockedWindow.maximizable),
+                fullScreenable: Boolean(ruleLockedWindow.fullScreenable)
+            };
+            var lockedBefore = rectangle(ruleLockedWindow);
+            var lockedTarget = Object.assign({}, ruleLockedWindow.frameGeometry);
+            lockedTarget.x = lockedBefore.x + 40;
+            ruleLockedWindow.frameGeometry = lockedTarget;
+            results.ruleLockedWindow.scriptedMoveAttempt = {
+                before: lockedBefore,
+                requested: {x: lockedTarget.x, y: lockedTarget.y,
+                            width: lockedTarget.width, height: lockedTarget.height},
+                immediateReadback: rectangle(ruleLockedWindow)
+            };
+            stage = 24;
+            return;
+        }
+
+        if (stage === 24) {
+            var lockedAfter = rectangle(ruleLockedWindow);
+            results.ruleLockedWindow.scriptedMoveAttempt.delayedReadback = lockedAfter;
+            results.ruleLockedWindow.scriptedMoveAttempt.accepted =
+                lockedAfter.x === results.ruleLockedWindow.scriptedMoveAttempt.requested.x;
+            var lockedRestore = Object.assign({}, ruleLockedWindow.frameGeometry);
+            lockedRestore.x = results.environment.ruleLockedWindow.frameGeometry.x;
+            lockedRestore.y = results.environment.ruleLockedWindow.frameGeometry.y;
+            lockedRestore.width = results.environment.ruleLockedWindow.frameGeometry.width;
+            lockedRestore.height = results.environment.ruleLockedWindow.frameGeometry.height;
+            ruleLockedWindow.frameGeometry = lockedRestore;
+
             results.preRestartCleanup = {
                 activeDesktopId: String(workspace.currentDesktop.id),
                 mainWindowDesktopIds: desktopIds(mainWindow),

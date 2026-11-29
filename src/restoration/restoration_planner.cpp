@@ -532,7 +532,7 @@ RestorationPlan RestorationPlanner::createPlan(const profiles::Profile &profile,
                                                                           PlanDiagnosticCode::WindowNotMoveable,
                                                                           runtimeWindow->state.fullscreen
                                                                               ? QStringLiteral("KWin reports the fullscreen window as non-moveable; geometry is blocked pending a fresh runtime inspection after fullscreen is cleared.")
-                                                                              : QStringLiteral("The runtime window cannot be moved to the requested geometry."),
+                                                                              : QStringLiteral("KWin reports the window as non-movable; the planner blocks the requested geometry change conservatively."),
                                                                           {}, application.id, profileWindow.id));
                             }
                             if (resizeRequired && !runtimeWindow->resizeable)
@@ -542,7 +542,7 @@ RestorationPlan RestorationPlanner::createPlan(const profiles::Profile &profile,
                                                                           PlanDiagnosticCode::WindowNotResizeable,
                                                                           runtimeWindow->state.fullscreen
                                                                               ? QStringLiteral("KWin reports the fullscreen window as non-resizeable; geometry is blocked pending a fresh runtime inspection after fullscreen is cleared.")
-                                                                              : QStringLiteral("The runtime window cannot be resized to the requested geometry."),
+                                                                              : QStringLiteral("KWin reports the window as non-resizable; the planner blocks the requested geometry change conservatively."),
                                                                           {}, application.id, profileWindow.id));
                             }
                             if (!currentStateIsNormal && runtimeWindow->state.maximizeMode != profiles::WindowMaximizeMode::None &&

@@ -1,0 +1,13 @@
+[General]
+Order=kwm-unit6-force-position
+
+[kwm-unit6-force-position]
+Description=Unit 6 rule-locked normal Wayland window
+wmclass=org.example.kwm-unit6-fixture
+wmclassmatch=1
+wmclasscomplete=false
+title=KWM Unit 6 Feasibility Fixture Rule-Locked
+titlematch=1
+types=1
+position=80,80
+positionrule=2

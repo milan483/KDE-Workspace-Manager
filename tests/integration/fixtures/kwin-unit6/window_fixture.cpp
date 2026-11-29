@@ -72,6 +72,12 @@ int main(int argc, char **argv)
         fixedWindow->setWindowTitle(QStringLiteral("KWM Unit 6 Feasibility Fixture Fixed"));
         fixedWindow->setFixedSize(320, 240);
         fixedWindow->show();
+
+        auto *ruleLockedWindow = new QMainWindow;
+        ruleLockedWindow->setObjectName(QStringLiteral("kwm-unit6-rule-locked"));
+        ruleLockedWindow->setWindowTitle(QStringLiteral("KWM Unit 6 Feasibility Fixture Rule-Locked"));
+        ruleLockedWindow->resize(360, 240);
+        ruleLockedWindow->show();
     }
 
     FixtureRecorder recorder(QString::fromLocal8Bit(argv[1]));

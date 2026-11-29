@@ -1,0 +1,10 @@
+timestamp=2026-11-29T17:02:17+08:00
+kernel=Linux 7.3.6-3-cachyos x86_64 GNU/Linux
+qt=6.12.1
+kwin=kwin 6.8.3
+plasma=plasmashell 6.8.3
+isolation=private D-Bus session; private HOME and XDG directories; offscreen KWin virtual output
+display=DISPLAY and XAUTHORITY unset in both nested KWin sessions
+output=1280x800; one virtual output; Wayland fixture clients; no Xwayland
+non_movable_fixture=normal Wayland toplevel matched by a private forced-position KWin window rule
+evidence_text_normalization=trailing whitespace and redundant final blank lines removed from retained logs and final-cleanup config; JSONL observations and raw post-KWin config unchanged

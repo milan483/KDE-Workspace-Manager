@@ -1,0 +1,524 @@
+{
+  "checks": {
+    "phase1_completed": true,
+    "desktop_creation_order_and_rename": true,
+    "single_and_multiple_desktop_membership": true,
+    "all_desktop_membership": true,
+    "inactive_geometry_requires_activation_for_full_size": true,
+    "active_geometry_applied": true,
+    "fractional_position_preserved_and_size_rounded": true,
+    "out_of_bounds_geometry_clamping_recorded": true,
+    "maximize_modes": true,
+    "fullscreen_geometry_is_discarded_after_fullscreen_exit": true,
+    "fullscreen_capabilities_are_state_dependent": true,
+    "maximized_and_minimized_capabilities_remain_available": true,
+    "minimize_and_maximize_state_transitions": true,
+    "fixed_size_scripted_resize_observed": true,
+    "rule_locked_window_is_normal_and_non_movable": true,
+    "rule_locked_window_remains_non_movable_after_fullscreen_exit": true,
+    "rule_locked_scripted_move_is_accepted_despite_non_movable_flag": true,
+    "original_active_desktop_restored": true,
+    "beta_was_active_before_restart": true,
+    "desktop_uuid_persistence": true,
+    "active_desktop_reset_to_first_after_restart": true,
+    "isolated_desktop_cleanup": true,
+    "kwinrc_restored_to_one_baseline_desktop": true,
+    "stale_test_desktop_tiling_sections_removed_from_isolated_config": true,
+    "test_desktop_uuids_absent_from_final_isolated_config": true
+  },
+  "all_checks_passed": true,
+  "phase1": {
+    "phase": "complete",
+    "version": "KWin 6.8.3",
+    "geometrySetter": "Window.frameGeometry assignment",
+    "environment": {
+      "screens": 1,
+      "initialDesktops": [
+        {
+          "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+          "name": "Desktop 1"
+        }
+      ],
+      "originalActiveDesktopId": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "workArea": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      },
+      "mainWindow": {
+        "id": "{f51b5da3-c317-4cdf-b8ec-4e648a160dc1}",
+        "desktopFileName": "org.example.kwm-unit6-fixture",
+        "resourceClass": "org.example.kwm-unit6-fixture",
+        "frameGeometry": {
+          "x": 430,
+          "y": 236,
+          "width": 420,
+          "height": 328
+        },
+        "moveable": true,
+        "resizeable": true,
+        "maximizable": true,
+        "fullScreenable": true,
+        "maximizeMode": 0
+      },
+      "fixedWindow": {
+        "id": "{40338ebb-49df-41b5-a858-faaf094db239}",
+        "frameGeometry": {
+          "x": 480,
+          "y": 266,
+          "width": 320,
+          "height": 268
+        },
+        "moveable": true,
+        "resizeable": false,
+        "maximizable": false,
+        "fullScreenable": true
+      },
+      "ruleLockedWindow": {
+        "id": "{bf098378-ffcf-4328-8ac5-97f18128ba17}",
+        "caption": "KWM Unit 6 Feasibility Fixture Rule-Locked",
+        "desktopFileName": "org.example.kwm-unit6-fixture",
+        "resourceClass": "org.example.kwm-unit6-fixture",
+        "frameGeometry": {
+          "x": 80,
+          "y": 80,
+          "width": 360,
+          "height": 268
+        },
+        "specialWindow": false,
+        "popupWindow": false,
+        "transient": false,
+        "fullScreen": false,
+        "moveable": false,
+        "moveableAcrossScreens": false,
+        "resizeable": true,
+        "maximizable": true,
+        "fullScreenable": true
+      }
+    },
+    "desktopCreationAlpha": {
+      "id": "d2101327-8673-41e1-84b7-6ad15a103a78",
+      "order": [
+        {
+          "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+          "name": "Desktop 1"
+        },
+        {
+          "id": "d2101327-8673-41e1-84b7-6ad15a103a78",
+          "name": "KWM Unit 6 Alpha"
+        }
+      ]
+    },
+    "desktopCreationAndRename": {
+      "alphaId": "d2101327-8673-41e1-84b7-6ad15a103a78",
+      "betaId": "22238644-0906-46a9-8be0-9019d74f4eb8",
+      "betaNameAfterRename": "KWM Unit 6 Beta Renamed",
+      "orderedDesktops": [
+        {
+          "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+          "name": "Desktop 1"
+        },
+        {
+          "id": "22238644-0906-46a9-8be0-9019d74f4eb8",
+          "name": "KWM Unit 6 Beta Renamed"
+        },
+        {
+          "id": "d2101327-8673-41e1-84b7-6ad15a103a78",
+          "name": "KWM Unit 6 Alpha"
+        }
+      ]
+    },
+    "membershipSingle": {
+      "requested": [
+        "d2101327-8673-41e1-84b7-6ad15a103a78"
+      ],
+      "actual": [
+        "d2101327-8673-41e1-84b7-6ad15a103a78"
+      ],
+      "allDesktops": false
+    },
+    "membershipMultiple": {
+      "requested": [
+        "d2101327-8673-41e1-84b7-6ad15a103a78",
+        "22238644-0906-46a9-8be0-9019d74f4eb8"
+      ],
+      "actual": [
+        "d2101327-8673-41e1-84b7-6ad15a103a78",
+        "22238644-0906-46a9-8be0-9019d74f4eb8"
+      ],
+      "allDesktops": false
+    },
+    "membershipAll": {
+      "onAllDesktops": true,
+      "actualDesktopIds": []
+    },
+    "membershipRestored": {
+      "onAllDesktops": false,
+      "actual": [
+        "c2be8916-066b-4e47-b814-1a3ef02a78d3"
+      ]
+    },
+    "geometryOnInactiveDesktop": {
+      "target": {
+        "x": 150,
+        "y": 160,
+        "width": 500,
+        "height": 350
+      },
+      "before": {
+        "x": 430,
+        "y": 236,
+        "width": 420,
+        "height": 328
+      },
+      "immediateReadback": {
+        "x": 430,
+        "y": 236,
+        "width": 420,
+        "height": 328
+      },
+      "activeDesktopId": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "delayedReadback": {
+        "x": 150,
+        "y": 160,
+        "width": 420,
+        "height": 328
+      }
+    },
+    "geometryOnActiveDesktop": {
+      "target": {
+        "x": 180,
+        "y": 190,
+        "width": 520,
+        "height": 360
+      },
+      "before": {
+        "x": 150,
+        "y": 160,
+        "width": 420,
+        "height": 328
+      },
+      "immediateReadback": {
+        "x": 150,
+        "y": 160,
+        "width": 420,
+        "height": 328
+      },
+      "activeDesktopId": "22238644-0906-46a9-8be0-9019d74f4eb8",
+      "delayedReadback": {
+        "x": 180,
+        "y": 190,
+        "width": 520,
+        "height": 360
+      }
+    },
+    "activeDesktopRestoration": {
+      "expected": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "actual": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "mainWindowActive": true
+    },
+    "fractionalGeometry": {
+      "requested": {
+        "x": 180.25,
+        "y": 190.5,
+        "width": 520.75,
+        "height": 360.5
+      },
+      "immediateReadback": {
+        "x": 180,
+        "y": 190,
+        "width": 520,
+        "height": 360
+      },
+      "delayedReadback": {
+        "x": 180.25,
+        "y": 190.5,
+        "width": 521,
+        "height": 361
+      }
+    },
+    "outOfBoundsGeometry": {
+      "requested": {
+        "x": -200,
+        "y": -150,
+        "width": 1800,
+        "height": 1200
+      },
+      "immediateReadback": {
+        "x": 180.25,
+        "y": 190.5,
+        "width": 521,
+        "height": 361
+      },
+      "delayedReadback": {
+        "x": -200,
+        "y": 0,
+        "width": 1800,
+        "height": 1200
+      }
+    },
+    "geometryRestored": {
+      "x": 430,
+      "y": 236,
+      "width": 420,
+      "height": 328
+    },
+    "maximizeNone": 0,
+    "maximizeVertical": 1,
+    "maximizeVerticalCapabilities": {
+      "moveable": true,
+      "resizeable": true,
+      "maximizable": true,
+      "fullScreenable": true
+    },
+    "maximizeHorizontal": 2,
+    "maximizeHorizontalCapabilities": {
+      "moveable": true,
+      "resizeable": true,
+      "maximizable": true,
+      "fullScreenable": true
+    },
+    "maximizeFull": 3,
+    "maximizeFullCapabilities": {
+      "moveable": true,
+      "resizeable": true,
+      "maximizable": true,
+      "fullScreenable": true
+    },
+    "geometryDuringFullscreen": {
+      "requested": {
+        "x": 300,
+        "y": 200,
+        "width": 600,
+        "height": 350
+      },
+      "immediateReadback": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 800
+      }
+    },
+    "fullscreenEnabled": {
+      "actual": true,
+      "frameGeometry": {
+        "x": 300,
+        "y": 200,
+        "width": 600,
+        "height": 350
+      },
+      "capabilities": {
+        "moveable": false,
+        "resizeable": false,
+        "maximizable": false,
+        "fullScreenable": true
+      }
+    },
+    "fullscreenDisabled": {
+      "actual": false,
+      "frameGeometryAfterExit": {
+        "x": 430,
+        "y": 236,
+        "width": 420,
+        "height": 328
+      },
+      "capabilitiesAfterExit": {
+        "moveable": true,
+        "resizeable": true,
+        "maximizable": true,
+        "fullScreenable": true
+      }
+    },
+    "minimizedEnabled": {
+      "minimized": true,
+      "capabilities": {
+        "moveable": true,
+        "resizeable": true,
+        "maximizable": true,
+        "fullScreenable": true
+      }
+    },
+    "maximizeBeforeMinimize": 1,
+    "minimizedWhileVerticallyMaximized": {
+      "minimized": true,
+      "maximizeMode": 1
+    },
+    "unminimizedRetainedMaximize": {
+      "minimized": false,
+      "maximizeMode": 1
+    },
+    "fixedSizeGeometryAttempt": {
+      "capabilities": {
+        "moveable": true,
+        "resizeable": false,
+        "maximizable": false
+      },
+      "before": {
+        "x": 480,
+        "y": 266,
+        "width": 320,
+        "height": 268
+      },
+      "requested": {
+        "width": 400,
+        "height": 328
+      },
+      "immediateReadback": {
+        "x": 480,
+        "y": 266,
+        "width": 320,
+        "height": 268
+      },
+      "delayedReadback": {
+        "x": 480,
+        "y": 266,
+        "width": 400,
+        "height": 328
+      }
+    },
+    "ruleLockedWindow": {
+      "fullscreenEnabled": {
+        "actual": true,
+        "moveable": false,
+        "moveableAcrossScreens": false,
+        "resizeable": false,
+        "maximizable": false,
+        "fullScreenable": true
+      },
+      "fullscreenDisabled": {
+        "actual": false,
+        "moveable": false,
+        "moveableAcrossScreens": false,
+        "resizeable": true,
+        "maximizable": true,
+        "fullScreenable": true
+      },
+      "scriptedMoveAttempt": {
+        "before": {
+          "x": 80,
+          "y": 80,
+          "width": 360,
+          "height": 268
+        },
+        "requested": {
+          "x": 120,
+          "y": 80,
+          "width": 360,
+          "height": 268
+        },
+        "immediateReadback": {
+          "x": 120,
+          "y": 80,
+          "width": 360,
+          "height": 268
+        },
+        "delayedReadback": {
+          "x": 120,
+          "y": 80,
+          "width": 360,
+          "height": 268
+        },
+        "accepted": true
+      }
+    },
+    "preRestartCleanup": {
+      "activeDesktopId": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "mainWindowDesktopIds": [
+        "c2be8916-066b-4e47-b814-1a3ef02a78d3"
+      ],
+      "fixedWindowDesktopIds": [
+        "c2be8916-066b-4e47-b814-1a3ef02a78d3"
+      ],
+      "mainWindowGeometry": {
+        "x": 430,
+        "y": 236,
+        "width": 420,
+        "height": 328
+      },
+      "desktopsRetainedForRestartCheck": [
+        {
+          "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+          "name": "Desktop 1"
+        },
+        {
+          "id": "22238644-0906-46a9-8be0-9019d74f4eb8",
+          "name": "KWM Unit 6 Beta Renamed"
+        },
+        {
+          "id": "d2101327-8673-41e1-84b7-6ad15a103a78",
+          "name": "KWM Unit 6 Alpha"
+        }
+      ]
+    },
+    "activeDesktopBeforeRestart": "22238644-0906-46a9-8be0-9019d74f4eb8"
+  },
+  "phase2": {
+    "phase": "complete",
+    "expected": {
+      "baseId": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "alphaId": "d2101327-8673-41e1-84b7-6ad15a103a78",
+      "betaId": "22238644-0906-46a9-8be0-9019d74f4eb8"
+    },
+    "afterRestart": {
+      "desktops": [
+        {
+          "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+          "name": "Desktop 1"
+        },
+        {
+          "id": "22238644-0906-46a9-8be0-9019d74f4eb8",
+          "name": "KWM Unit 6 Beta Renamed"
+        },
+        {
+          "id": "d2101327-8673-41e1-84b7-6ad15a103a78",
+          "name": "KWM Unit 6 Alpha"
+        }
+      ],
+      "activeDesktopId": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "activeDesktopName": "Desktop 1"
+    },
+    "uuidPersistence": true,
+    "baselineIdPreserved": true,
+    "activeDesktopPersistence": {
+      "expectedBeforeRestart": "22238644-0906-46a9-8be0-9019d74f4eb8",
+      "actualAfterRestart": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "baselineDesktopIdAfterRestart": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "preserved": false,
+      "resetToFirst": true
+    },
+    "afterBetaRemoval": [
+      {
+        "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+        "name": "Desktop 1"
+      },
+      {
+        "id": "d2101327-8673-41e1-84b7-6ad15a103a78",
+        "name": "KWM Unit 6 Alpha"
+      }
+    ],
+    "cleanup": {
+      "finalDesktops": [
+        {
+          "id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+          "name": "Desktop 1"
+        }
+      ],
+      "finalDesktopCount": 1,
+      "remainingDesktopIds": [
+        "c2be8916-066b-4e47-b814-1a3ef02a78d3"
+      ],
+      "baselineDesktopId": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+      "activeDesktopId": "c2be8916-066b-4e47-b814-1a3ef02a78d3"
+    },
+    "cleanupComplete": true,
+    "acceptancePassed": true
+  },
+  "phase2_desktop_count": 1,
+  "phase2_baseline_id": "c2be8916-066b-4e47-b814-1a3ef02a78d3",
+  "stale_tiling_sections_in_raw_kwinrc": [
+    "Tiling][22238644-0906-46a9-8be0-9019d74f4eb8][3bba1c4a-75de-404e-9b79-b760272de58e",
+    "Tiling][d2101327-8673-41e1-84b7-6ad15a103a78][3bba1c4a-75de-404e-9b79-b760272de58e"
+  ],
+  "remaining_stale_tiling_sections_after_isolated_cleanup": []
+}

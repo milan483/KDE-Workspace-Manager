@@ -1,0 +1,7 @@
+[  0%] Built target kwm-unit6-fixture-window_autogen_timestamp_deps
+[ 25%] Automatic MOC for target kwm-unit6-fixture-window
+[ 25%] Built target kwm-unit6-fixture-window_autogen
+[ 50%] Building CXX object CMakeFiles/kwm-unit6-fixture-window.dir/kwm-unit6-fixture-window_autogen/mocs_compilation.cpp.o
+[ 75%] Building CXX object CMakeFiles/kwm-unit6-fixture-window.dir/window_fixture.cpp.o
+[100%] Linking CXX executable kwm-unit6-fixture-window
+[100%] Built target kwm-unit6-fixture-window

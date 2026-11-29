@@ -762,6 +762,13 @@ void RestorationPlannerTest::respectsMoveAndResizeCapabilities()
     snapshot.windows[0].moveable = false;
     RestorationPlan plan = RestorationPlanner::createPlan(profile, snapshot, makeMappings(profile));
     QVERIFY(hasDiagnostic(plan, PlanDiagnosticCode::WindowNotMoveable));
+    const auto moveDiagnostic = std::find_if(
+        plan.diagnostics.cbegin(), plan.diagnostics.cend(), [](const PlanDiagnostic &diagnostic) {
+            return diagnostic.code == PlanDiagnosticCode::WindowNotMoveable;
+        });
+    QVERIFY(moveDiagnostic != plan.diagnostics.cend());
+    QCOMPARE(moveDiagnostic->message,
+             QStringLiteral("KWin reports the window as non-movable; the planner blocks the requested geometry change conservatively."));
     QVERIFY(!findAction(plan, PlanActionType::SetGeometry,
                         profile.applications[0].windows[0].id));
 
@@ -770,6 +777,13 @@ void RestorationPlannerTest::respectsMoveAndResizeCapabilities()
     snapshot.windows[0].resizeable = false;
     plan = RestorationPlanner::createPlan(profile, snapshot, makeMappings(profile));
     QVERIFY(hasDiagnostic(plan, PlanDiagnosticCode::WindowNotResizeable));
+    const auto resizeDiagnostic = std::find_if(
+        plan.diagnostics.cbegin(), plan.diagnostics.cend(), [](const PlanDiagnostic &diagnostic) {
+            return diagnostic.code == PlanDiagnosticCode::WindowNotResizeable;
+        });
+    QVERIFY(resizeDiagnostic != plan.diagnostics.cend());
+    QCOMPARE(resizeDiagnostic->message,
+             QStringLiteral("KWin reports the window as non-resizable; the planner blocks the requested geometry change conservatively."));
     QVERIFY(!findAction(plan, PlanActionType::SetGeometry,
                         profile.applications[0].windows[0].id));
 }

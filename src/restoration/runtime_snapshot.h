@@ -34,6 +34,8 @@ struct RuntimeWindow
     bool managed = true;
     bool normalWindow = true;
     bool dialog = false;
+    // KWin-reported interactive capabilities; false is a conservative planning
+    // constraint, not proof that a scripted frameGeometry setter will be rejected.
     bool moveable = true;
     bool resizeable = true;
     bool maximizable = true;
