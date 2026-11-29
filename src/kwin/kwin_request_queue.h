@@ -19,6 +19,7 @@ class KWinRequestQueue final : public QObject
     explicit KWinRequestQueue(QObject *parent = nullptr);
 
     [[nodiscard]] QString enqueueCaptureRequest();
+    [[nodiscard]] QString enqueueRuntimeInspectionRequest();
     [[nodiscard]] QString takeNextRequest();
     [[nodiscard]] bool completeRequest(const QString &requestId, const QString &responseJson);
     [[nodiscard]] bool cancelRequest(const QString &requestId);
@@ -29,6 +30,8 @@ class KWinRequestQueue final : public QObject
     void requestCompleted(const QString &requestId, const QString &responseJson);
 
     private:
+    [[nodiscard]] QString enqueueRequest(const QString &operation);
+
     struct Request
     {
         QString id;

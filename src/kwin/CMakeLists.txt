@@ -5,6 +5,8 @@ add_library(kwm_kwin STATIC
     kwin_capture_client.h
     kwin_request_queue.cpp
     kwin_request_queue.h
+    kwin_runtime_snapshot_parser.cpp
+    kwin_runtime_snapshot_parser.h
     kwin_script_controller.cpp
     kwin_script_controller.h
     kwin_snapshot_parser.cpp
@@ -22,6 +24,7 @@ target_link_libraries(kwm_kwin
     PUBLIC
         KDEWorkspaceManager::Profiles
         KDEWorkspaceManager::Workspaces
+        KDEWorkspaceManager::Restoration
         Qt6::Core
         Qt6::DBus
 )

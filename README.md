@@ -4,7 +4,7 @@ A native KDE Plasma application for saving, restoring, and switching between com
 
 ## Project status
 
-The repository foundation, native Qt 6 / Kirigami application shell, independent Profile Engine, KWin capture backend, and profile-management/save workflow are in place.
+The repository foundation, native Qt 6 / Kirigami application shell, independent Profile Engine, KWin capture backend, profile-management/save workflow, and dry-run restoration planner are in place.
 
 The application currently provides:
 - A Kirigami desktop window with a navigation drawer.
@@ -32,7 +32,7 @@ The workspace-management layer provides:
 - Profile updates that preserve the profile UUID and matching logical desktop UUIDs by captured order.
 - Capture limitation reporting for excluded windows, unavailable geometry, and missing application launch specifications.
 
-Application launching, window restoration, and workspace switching are not implemented yet. Captured profiles currently record application identity and window state, but the capture parser does not populate application launch specifications. The UI does not expose nonfunctional Restore or Switch actions.
+The KWin-neutral restoration planner produces ordered actions and diagnostics using read-only runtime inspection, explicit desktop mappings, and conservative window matching. See [Restoration Planning](docs/restoration-planning.md). Application launching, restoration action execution, and workspace switching are not implemented yet. Captured profiles currently record application identity and window state, but the capture parser does not populate application launch specifications. The UI does not expose nonfunctional Restore or Switch actions.
 
 See [Profile Format](docs/profile-format.md) for the persisted schema and storage contract.
 
