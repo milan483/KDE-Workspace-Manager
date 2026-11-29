@@ -13,6 +13,8 @@ class KWinRequestQueueTest final : public QObject
 
     private Q_SLOTS:
     void returnsEmptyWhenNoRequestIsPending();
+    void enqueuesRuntimeInspectionRequestsWithInspectOperation();
+    void serializesCaptureAndInspectionRequestsWithoutChangingCaptureEnvelope();
     void keepsAnInFlightRequestUntilAcknowledged();
     void rejectsMismatchedCompletionIdentifiers();
     void cancelsAnActiveRequestAndAdvancesTheQueue();
@@ -27,6 +29,33 @@ void KWinRequestQueueTest::returnsEmptyWhenNoRequestIsPending()
 
     QVERIFY(queue.takeNextRequest().isEmpty());
     QCOMPARE(queue.pendingRequestCount(), 0);
+    QVERIFY(!queue.hasPendingRequests());
+}
+
+void KWinRequestQueueTest::enqueuesRuntimeInspectionRequestsWithInspectOperation()
+{
+    KWinRequestQueue queue;
+    const QString requestId = queue.enqueueRuntimeInspectionRequest();
+    QVERIFY(!requestId.isEmpty());
+    const QJsonObject request = QJsonDocument::fromJson(queue.takeNextRequest().toUtf8()).object();
+    QCOMPARE(request.value(QStringLiteral("protocol_version")).toInt(), KWinRequestQueue::ProtocolVersion);
+    QCOMPARE(request.value(QStringLiteral("request_id")).toString(), requestId);
+    QCOMPARE(request.value(QStringLiteral("operation")).toString(), QStringLiteral("inspect"));
+}
+
+void KWinRequestQueueTest::serializesCaptureAndInspectionRequestsWithoutChangingCaptureEnvelope()
+{
+    KWinRequestQueue queue;
+    const QString captureId = queue.enqueueCaptureRequest();
+    const QString inspectId = queue.enqueueRuntimeInspectionRequest();
+    const QJsonObject capture = QJsonDocument::fromJson(queue.takeNextRequest().toUtf8()).object();
+    QCOMPARE(capture.value(QStringLiteral("request_id")).toString(), captureId);
+    QCOMPARE(capture.value(QStringLiteral("operation")).toString(), QStringLiteral("capture"));
+    QVERIFY(queue.completeRequest(captureId, QStringLiteral("{}")));
+    const QJsonObject inspect = QJsonDocument::fromJson(queue.takeNextRequest().toUtf8()).object();
+    QCOMPARE(inspect.value(QStringLiteral("request_id")).toString(), inspectId);
+    QCOMPARE(inspect.value(QStringLiteral("operation")).toString(), QStringLiteral("inspect"));
+    QVERIFY(queue.completeRequest(inspectId, QStringLiteral("{}")));
     QVERIFY(!queue.hasPendingRequests());
 }
 

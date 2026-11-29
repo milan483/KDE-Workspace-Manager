@@ -1,0 +1,8 @@
+timestamp=2026-11-29T07:50:52+08:00
+kernel=Linux 7.3.6-3-cachyos x86_64 GNU/Linux
+qt=6.12.1
+kwin=kwin 6.8.3 
+plasma=plasmashell 6.8.3 
+isolation=private D-Bus session; private HOME and XDG directories; offscreen KWin virtual output
+display=DISPLAY and XAUTHORITY unset in both nested KWin sessions
+output=1280x800; one virtual output; Wayland fixture clients; no Xwayland

@@ -1,0 +1,109 @@
+var expected = {
+    baseId: "__BASE_ID__",
+    alphaId: "__ALPHA_ID__",
+    betaId: "__BETA_ID__"
+};
+var results = {phase: "persistence", expected: expected};
+var timer = new QTimer(workspace);
+timer.interval = 300;
+var stage = 0;
+var baseDesktop = null;
+var alphaDesktop = null;
+var betaDesktop = null;
+
+function desktopRecords() {
+    return workspace.desktops.map(function(desktop) {
+        return {id: String(desktop.id), name: String(desktop.name)};
+    });
+}
+
+function findDesktop(id, name) {
+    var desktops = workspace.desktops;
+    for (var i = 0; i < desktops.length; ++i) {
+        if (String(desktops[i].id) === id || String(desktops[i].name) === name) {
+            return desktops[i];
+        }
+    }
+    return null;
+}
+
+function finish(error) {
+    timer.stop();
+    if (error) {
+        results.error = String(error);
+    }
+    results.phase = "complete";
+    results.cleanupComplete = Boolean(results.cleanup && results.cleanup.finalDesktopCount === 1 &&
+                                      results.cleanup.remainingDesktopIds.indexOf(results.cleanup.baselineDesktopId) >= 0 &&
+                                      results.cleanup.finalDesktops[0].name === "Desktop 1");
+    results.acceptancePassed = Boolean(results.uuidPersistence && results.cleanupComplete);
+    callDBus("org.kde.KWMUnit6Probe", "/Probe", "org.kde.KWMUnit6Probe", "record",
+             JSON.stringify(results));
+}
+
+timer.timeout.connect(function() {
+    try {
+        if (stage === 0) {
+            var desktops = desktopRecords();
+            baseDesktop = findDesktop(expected.baseId, "Desktop 1");
+            alphaDesktop = findDesktop(expected.alphaId, "KWM Unit 6 Alpha");
+            betaDesktop = findDesktop(expected.betaId, "KWM Unit 6 Beta Renamed");
+            results.afterRestart = {
+                desktops: desktops,
+                activeDesktopId: String(workspace.currentDesktop.id),
+                activeDesktopName: String(workspace.currentDesktop.name)
+            };
+            results.uuidPersistence = Boolean(
+                baseDesktop && alphaDesktop && betaDesktop &&
+                String(baseDesktop.id) === expected.baseId &&
+                String(alphaDesktop.id) === expected.alphaId &&
+                String(betaDesktop.id) === expected.betaId
+            );
+            var baselineIdAfterRestart = baseDesktop ? String(baseDesktop.id) : "";
+            results.baselineIdPreserved = Boolean(baseDesktop && baselineIdAfterRestart === expected.baseId);
+            results.activeDesktopPersistence = {
+                expectedBeforeRestart: expected.betaId,
+                actualAfterRestart: String(workspace.currentDesktop.id),
+                baselineDesktopIdAfterRestart: baselineIdAfterRestart,
+                preserved: String(workspace.currentDesktop.id) === expected.betaId,
+                resetToFirst: Boolean(baseDesktop && String(workspace.currentDesktop.id) === baselineIdAfterRestart)
+            };
+            if (!baseDesktop) {
+                finish("The isolated baseline desktop could not be identified; no desktops were removed.");
+                return;
+            }
+            workspace.currentDesktop = baseDesktop;
+            if (betaDesktop) {
+                workspace.removeDesktop(betaDesktop);
+            }
+            stage = 1;
+            return;
+        }
+
+        if (stage === 1) {
+            results.afterBetaRemoval = desktopRecords();
+            if (alphaDesktop) {
+                workspace.removeDesktop(alphaDesktop);
+            }
+            stage = 2;
+            return;
+        }
+
+        if (stage === 2) {
+            workspace.currentDesktop = baseDesktop;
+            var remaining = desktopRecords();
+            results.cleanup = {
+                finalDesktops: remaining,
+                finalDesktopCount: remaining.length,
+                remainingDesktopIds: remaining.map(function(item) { return item.id; }),
+                baselineDesktopId: String(baseDesktop.id),
+                activeDesktopId: String(workspace.currentDesktop.id)
+            };
+            finish();
+        }
+    } catch (error) {
+        finish(error);
+    }
+});
+
+timer.start();

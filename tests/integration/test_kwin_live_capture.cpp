@@ -10,6 +10,7 @@
 
 using namespace kwm::kwin;
 using kwm::workspaces::WorkspaceCaptureSnapshot;
+using kwm::restoration::RuntimeSnapshot;
 
 int main(int argc, char **argv)
 {
@@ -56,6 +57,24 @@ int main(int argc, char **argv)
                      static_cast<long long>(snapshot.profile.applications.size()), windowCount,
                      snapshot.excludedWindowCount, snapshot.geometryOmittedCount,
                      snapshot.stateGeometryUnavailableCount);
+        const QString inspectionId = client->inspectRuntime();
+        if (inspectionId.isEmpty())
+        {
+            std::fprintf(stderr, "KWin runtime inspection request could not be queued.\n");
+            exitCode = 8;
+            client->stop();
+        }
+    });
+
+    QObject::connect(client, &KWinCaptureClient::runtimeInspectionCompleted, &app,
+                     [&](const QString &requestId, const RuntimeSnapshot &snapshot) {
+        std::fprintf(stderr,
+                     "KWin runtime inspection passed: request=%s desktops=%lld windows=%lld excluded=%d "
+                     "screens=%d active_desktop=%s\n",
+                     requestId.toUtf8().constData(),
+                     static_cast<long long>(snapshot.desktops.size()),
+                     static_cast<long long>(snapshot.windows.size()), snapshot.excludedWindowCount,
+                     snapshot.screenCount, snapshot.activeDesktopId.toString(QUuid::WithoutBraces).toUtf8().constData());
         exitCode = 0;
         client->deleteLater();
         QTimer::singleShot(250, &app, [&]() {
@@ -72,7 +91,7 @@ int main(int argc, char **argv)
             }
             else
             {
-                std::fprintf(stderr, "KWin capture script unloaded when the client was destroyed.\n");
+                std::fprintf(stderr, "KWin integration script unloaded when the shared client was destroyed.\n");
             }
             app.exit(exitCode);
         });
@@ -86,6 +105,14 @@ int main(int argc, char **argv)
         client->stop();
     });
 
+    QObject::connect(client, &KWinCaptureClient::runtimeInspectionFailed, &app,
+                     [&](const QString &requestId, const QString &path, const QString &message) {
+        std::fprintf(stderr, "KWin runtime inspection failed: request=%s path=%s message=%s\n",
+                     requestId.toUtf8().constData(), path.toUtf8().constData(), message.toUtf8().constData());
+        exitCode = 9;
+        client->stop();
+    });
+
     QObject::connect(client, &KWinCaptureClient::failed, &app, [&](const QString &message) {
         std::fprintf(stderr, "KWin script controller failed: %s\n", message.toUtf8().constData());
         exitCode = 5;
@@ -96,7 +123,7 @@ int main(int argc, char **argv)
     });
 
     QTimer::singleShot(20000, &app, [&]() {
-        std::fprintf(stderr, "KWin capture integration test timed out.\n");
+        std::fprintf(stderr, "KWin capture/runtime inspection integration test timed out.\n");
         exitCode = 6;
         client->stop();
         if (!client->isRunning())

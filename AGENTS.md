@@ -11,11 +11,11 @@ KDE Workspace Manager is a native KDE Plasma workspace-profile application. Keep
 - src/ui/: Kirigami QML window and pages.
 - src/profiles/: independent Qt Core Profile Engine library (domain model, JSON serialization, validation, storage, and migrations).
 - src/workspaces/: application-level workspace service, profile-list model, and KWin-neutral capture contract.
-- src/kwin/: KWin D-Bus bridge, script lifecycle controller, capture client, and snapshot parser.
+- src/kwin/: KWin D-Bus bridge, script lifecycle controller, shared capture/inspection client, and snapshot parsers.
 - src/runtime/: application composition root that wires workspace services to concrete platform adapters.
 - kwin-script/: packaged KWin JavaScript capture adapter.
 - src/applications/: planned application launching and app-specific adapters.
-- src/restoration/: planned restore orchestration.
+- src/restoration/: KWin-neutral dry-run restoration planning, runtime snapshots, desktop mapping, and window matching.
 - tests/unit/: Qt Test unit tests.
 - docs/: architecture, development, and profile-format documentation.
 - .github/workflows/ci.yml: build and test CI.
@@ -51,5 +51,6 @@ cmake --install build --prefix "$PWD/build/stage"
 - Capture geometry only when a normal/restored rectangle is available. KWin 6.8.3 does not expose `geometryRestore` to scripts, so omit geometry for maximized/fullscreen windows.
 - The current profile format is single-monitor; reject multi-monitor capture rather than silently losing monitor placement.
 - Before applying geometry to a window on an inactive virtual desktop, activate the target desktop, apply and verify geometry, then restore the intended active desktop.
+- Keep restoration planning side-effect-free; plans with blockers must never be executed. Runtime desktop mappings are explicit and separate from profile JSON.
 - Add or update automated tests for behavioral changes.
 - Do not add a project license until the user selects one.

@@ -14,10 +14,24 @@ KWinRequestQueue::KWinRequestQueue(QObject *parent)
 
 QString KWinRequestQueue::enqueueCaptureRequest()
 {
+    return enqueueRequest(QStringLiteral("capture"));
+}
+
+QString KWinRequestQueue::enqueueRuntimeInspectionRequest()
+{
+    return enqueueRequest(QStringLiteral("inspect"));
+}
+
+QString KWinRequestQueue::enqueueRequest(const QString &operation)
+{
+    if (operation != QStringLiteral("capture") && operation != QStringLiteral("inspect"))
+    {
+        return {};
+    }
     const QString requestId = QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QJsonObject request{{QStringLiteral("protocol_version"), ProtocolVersion},
                               {QStringLiteral("request_id"), requestId},
-                              {QStringLiteral("operation"), QStringLiteral("capture")}};
+                              {QStringLiteral("operation"), operation}};
     m_requests.enqueue({requestId, QString::fromUtf8(QJsonDocument(request).toJson(QJsonDocument::Compact))});
     return requestId;
 }

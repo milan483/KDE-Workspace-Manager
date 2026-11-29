@@ -68,6 +68,8 @@ endif()
 
 add_subdirectory(src/profiles)
 
+add_subdirectory(src/restoration)
+
 add_subdirectory(src/workspaces)
 
 add_subdirectory(src/kwin)
@@ -117,6 +119,18 @@ if(BUILD_TESTING)
     kwm_add_profile_unit_test(kwm_profile_migrator_tests tests/unit/test_profile_migrator.cpp)
     kwm_add_profile_unit_test(kwm_profile_repository_tests tests/unit/test_profile_repository.cpp)
 
+    add_executable(kwm_restoration_planner_tests tests/unit/test_restoration_planner.cpp)
+    target_link_libraries(kwm_restoration_planner_tests
+        PRIVATE
+            KDEWorkspaceManager::Restoration
+            Qt6::Test
+    )
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(kwm_restoration_planner_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME kwm_restoration_planner_tests COMMAND kwm_restoration_planner_tests)
+    set_tests_properties(kwm_restoration_planner_tests PROPERTIES TIMEOUT 30)
+
     function(kwm_add_kwin_unit_test target source)
         add_executable(${target} ${source})
         target_link_libraries(${target}
@@ -135,6 +149,7 @@ if(BUILD_TESTING)
 
     kwm_add_kwin_unit_test(kwm_kwin_request_queue_tests tests/unit/test_kwin_request_queue.cpp)
     kwm_add_kwin_unit_test(kwm_kwin_snapshot_parser_tests tests/unit/test_kwin_snapshot_parser.cpp)
+    kwm_add_kwin_unit_test(kwm_kwin_runtime_snapshot_parser_tests tests/unit/test_kwin_runtime_snapshot_parser.cpp)
 
     add_executable(kwm_workspace_service_tests
         tests/unit/test_workspace_service.cpp

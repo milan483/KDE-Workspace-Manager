@@ -1,11 +1,13 @@
 #pragma once
 
 #include "workspaces/workspace_capture_backend.h"
+#include "restoration/runtime_snapshot.h"
 
 #include <QString>
 #include <QTimer>
 
 #include <QHash>
+#include <QSet>
 
 namespace kwm::kwin
 {
@@ -31,17 +33,25 @@ class KWinCaptureClient final : public kwm::workspaces::WorkspaceCaptureBackend
     void start() override;
     void stop() override;
     QString capture(const QString &profileName) override;
+    [[nodiscard]] QString inspectRuntime();
+
+    Q_SIGNALS:
+    void runtimeInspectionCompleted(const QString &requestId, const kwm::restoration::RuntimeSnapshot &snapshot);
+    void runtimeInspectionFailed(const QString &requestId, const QString &path, const QString &message);
 
     private:
     void handleResponse(const QString &requestId, const QString &responseJson);
-    void handleCaptureTimeout();
-    void failPendingCapture(const QString &path, const QString &message);
+    void handleRequestTimeout();
+    void failPendingRequest(const QString &path, const QString &message);
 
     KWinRequestQueue *m_queue = nullptr;
     KWinBridgeService *m_bridge = nullptr;
     KWinScriptController *m_scriptController = nullptr;
     QHash<QString, QString> m_pendingProfileNames;
-    QTimer m_captureTimeout;
+    QSet<QString> m_pendingRuntimeInspections;
+    QTimer m_requestTimeout;
 };
 
 } // namespace kwm::kwin
+
+Q_DECLARE_METATYPE(kwm::restoration::RuntimeSnapshot)

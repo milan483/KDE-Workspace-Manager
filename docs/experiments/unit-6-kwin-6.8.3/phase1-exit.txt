@@ -1,0 +1,1 @@
+phase1_kwin_exit_after_sigterm=15

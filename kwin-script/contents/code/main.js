@@ -28,11 +28,11 @@ kwmCompletionTimeout.timeout.connect(function() {
     kwmCompletionTimeout.stop();
 });
 
-function kwmErrorResponse(requestId, code, message) {
+function kwmErrorResponse(requestId, operation, code, message) {
     return {
         protocol_version: KWM_PROTOCOL_VERSION,
         request_id: requestId,
-        operation: "capture",
+        operation: operation,
         error: {
             code: code,
             message: message
@@ -196,6 +196,133 @@ function kwmCaptureSnapshot() {
     return {snapshot: snapshot};
 }
 
+
+function kwmRuntimeRect(rect) {
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+        return null;
+    }
+    return {
+        x: Number(rect.x),
+        y: Number(rect.y),
+        width: Number(rect.width),
+        height: Number(rect.height)
+    };
+}
+
+function kwmInspectRuntimeSnapshot() {
+    var screenCount = workspace.screens.length;
+    if (screenCount !== 1) {
+        return {
+            error: {
+                code: "unsupported_screen_count",
+                message: "KDE Workspace Manager restoration currently supports exactly one monitor."
+            }
+        };
+    }
+
+    var desktops = workspace.desktops;
+    if (!desktops || desktops.length === 0 || !workspace.currentDesktop) {
+        return {
+            error: {
+                code: "virtual_desktops_unavailable",
+                message: "KWin did not expose a usable virtual desktop layout."
+            }
+        };
+    }
+
+    var desktopRecords = [];
+    for (var desktopIndex = 0; desktopIndex < desktops.length; desktopIndex++) {
+        var desktop = desktops[desktopIndex];
+        desktopRecords.push({
+            id: String(desktop.id),
+            name: String(desktop.name)
+        });
+    }
+
+    var snapshot = {
+        screen_count: screenCount,
+        active_desktop_id: String(workspace.currentDesktop.id),
+        virtual_desktops: desktopRecords,
+        windows: [],
+        excluded_window_count: 0,
+        capabilities: {
+            desktop_creation: typeof workspace.createDesktop === "function",
+            desktop_activation: typeof workspace.currentDesktop !== "undefined",
+            desktop_membership: typeof workspace.desktops !== "undefined"
+        }
+    };
+
+    var windows = workspace.windowList();
+    for (var windowIndex = 0; windowIndex < windows.length; windowIndex++) {
+        var window = windows[windowIndex];
+        if (!window.managed || window.deleted || window.specialWindow || window.popupWindow ||
+            (!window.normalWindow && !window.dialog)) {
+            snapshot.excluded_window_count++;
+            continue;
+        }
+
+        var allDesktops = Boolean(window.onAllDesktops);
+        var desktopIds = [];
+        if (!allDesktops) {
+            var memberships = window.desktops;
+            for (var membershipIndex = 0; membershipIndex < memberships.length; membershipIndex++) {
+                desktopIds.push(String(memberships[membershipIndex].id));
+            }
+            if (desktopIds.length === 0) {
+                snapshot.excluded_window_count++;
+                continue;
+            }
+        }
+
+        var frame = kwmRuntimeRect(window.frameGeometry);
+        if (!frame) {
+            snapshot.excluded_window_count++;
+            continue;
+        }
+        var area = workspace.clientArea(KWin.MaximizeArea, window);
+        var workArea = kwmRuntimeRect(area);
+
+        var maximizeMode = kwmMaximizeModeName(window.maximizeMode);
+        if (maximizeMode === null) {
+            return {
+                error: {
+                    code: "unsupported_maximize_mode",
+                    message: "KWin returned an unsupported maximize mode for a managed application window."
+                }
+            };
+        }
+
+        snapshot.windows.push({
+            id: String(window.internalId),
+            desktop_file_name: typeof window.desktopFileName === "string" ? window.desktopFileName : "",
+            resource_class: typeof window.resourceClass === "string" ? window.resourceClass : "",
+            role: typeof window.windowRole === "string" ? window.windowRole : "",
+            managed: Boolean(window.managed),
+            normal_window: Boolean(window.normalWindow),
+            dialog: Boolean(window.dialog),
+            all_desktops: allDesktops,
+            desktop_ids: desktopIds,
+            frame_geometry: frame,
+            work_area: workArea,
+            state: {
+                minimized: Boolean(window.minimized),
+                maximize_mode: maximizeMode,
+                fullscreen: Boolean(window.fullScreen)
+            },
+            capabilities: {
+                moveable: Boolean(window.moveable),
+                resizeable: Boolean(window.resizeable),
+                maximizable: Boolean(window.maximizable),
+                full_screenable: Boolean(window.fullScreenable),
+                desktop_membership_changeable: typeof window.desktops !== "undefined" &&
+                    typeof window.onAllDesktops !== "undefined"
+            }
+        });
+    }
+
+    return {snapshot: snapshot};
+}
+
 function kwmCompleteRequest(request, response) {
     var callToken = ++kwmCompletionCallToken;
     kwmProcessingRequest = true;
@@ -214,7 +341,7 @@ function kwmCompleteRequest(request, response) {
             kwmCompletionTimeout.stop();
             kwmProcessingRequest = false;
             if (!accepted) {
-                print("KWM bridge rejected a capture response.");
+                print("KWM bridge rejected a request response.");
             }
         }
     );
@@ -232,28 +359,29 @@ function kwmHandleRequest(requestJson) {
         return;
     }
 
+    var operation = typeof request.operation === "string" ? request.operation : "";
     if (request.protocol_version !== KWM_PROTOCOL_VERSION) {
-        kwmCompleteRequest(request, kwmErrorResponse(request.request_id, "unsupported_protocol_version",
+        kwmCompleteRequest(request, kwmErrorResponse(request.request_id, operation, "unsupported_protocol_version",
                                                       "The request uses an unsupported bridge protocol version."));
         return;
     }
-    if (request.operation !== "capture") {
-        kwmCompleteRequest(request, kwmErrorResponse(request.request_id, "unsupported_operation",
+    if (operation !== "capture" && operation !== "inspect") {
+        kwmCompleteRequest(request, kwmErrorResponse(request.request_id, operation, "unsupported_operation",
                                                       "The requested KWin operation is not supported."));
         return;
     }
 
-    var capture = kwmCaptureSnapshot();
-    if (capture.error) {
-        kwmCompleteRequest(request, kwmErrorResponse(request.request_id, capture.error.code, capture.error.message));
+    var result = operation === "capture" ? kwmCaptureSnapshot() : kwmInspectRuntimeSnapshot();
+    if (result.error) {
+        kwmCompleteRequest(request, kwmErrorResponse(request.request_id, operation, result.error.code, result.error.message));
         return;
     }
 
     kwmCompleteRequest(request, {
         protocol_version: KWM_PROTOCOL_VERSION,
         request_id: request.request_id,
-        operation: "capture",
-        snapshot: capture.snapshot
+        operation: operation,
+        snapshot: result.snapshot
     });
 }
 
